@@ -28,10 +28,11 @@ not findings. Both modes report them.
 2. Two sessions can run side by side in different modes.
 3. Subagents follow the mode of the session that started them.
 4. An install that sets nothing keeps findings on.
+5. A skill that starts a ticket sets focused mode, so the user does not have to.
 
 ## Non-goals
 
-1. Detecting the mode from the request.
+1. Detecting the mode from the wording of a request. Running a ticket skill is an explicit signal.
 2. A default per repository. Claude Code ignores plugin options in project settings.
 3. Recovering what focused mode skipped.
 
@@ -45,13 +46,14 @@ not findings. Both modes report them.
 
 ## Design
 
-All of it is in the `recording` plugin, except the wording changes in step 6.
+All of it is in the `recording` plugin, except `start-ticket` (step 6) and the filing wording (step 7).
 
 1. **Option.** `plugin.json` declares `userConfig.research_mode`: boolean, default `true`.
 2. **Session command.** `/recording:research-mode on|off` writes the mode for this session and
    prints the rules of the new mode, which replace the earlier ones in the conversation. Any
-   other argument prints the usage and changes nothing. Only the user can run it
-   (`disable-model-invocation: true`).
+   other argument prints the usage and changes nothing. Its description lets Claude run it ONLY
+   when the user asks, or when another skill says to. The last change wins, and the mode stays
+   until the next change or the end of the session.
 3. **Reading the mode.** One function in `lib/` returns it: the session's state file if there is
    one, otherwise the option. Only an explicit `false` or `off` means focused. A missing or
    unreadable value means research, so a fault never hides findings. State files sit beside the
@@ -67,7 +69,14 @@ All of it is in the `recording` plugin, except the wording changes in step 6.
 5. **Hooks.** `findings-capture.sh`, `findings-gate.sh` and `findings-reminder.sh` exit at once
    in focused mode. Findings already pending stay on disk, and count again if the user turns
    research mode on.
-6. **The user decides on filing.** Research mode no longer files in the user's own repos
+6. **Ticket skills set the mode.** A skill that starts a ticket invokes
+   `recording:research-mode` with `off` as its first step, IF that skill is available, and names
+   the mode in its report. `building` does not depend on `recording`, so without it the step is
+   skipped. This repo has no such skill, so `building` gains a small one, `start-ticket`: read
+   the GitHub issue, set focused mode, and create a worktree named after the issue from a fresh
+   default branch. It does not edit the issue. A session tracker skill, where one is named,
+   reads the ticket instead.
+7. **The user decides on filing.** Research mode no longer files in the user's own repos
    unasked. Each finding is listed as `(asked)` and filed on the user's yes. This changes the
    findings rules, `track-findings`, and the filing exception in `building/rules/conduct.md`.
    An explicit "file an issue" from the user still files in either mode.
@@ -92,6 +101,8 @@ A throwaway plugin showed:
 3. A skill can run a script with `${CLAUDE_SESSION_ID}` and its arguments, and that id matches
    the one the hooks receive.
 4. SubagentStart carries the parent session's id.
+5. A skill in one plugin can set the mode through a skill in another. When the second plugin is
+   not installed, the first skill still completes.
 
 Not tested: whether an option changed in settings reaches a session that is already running.
 The session command covers that case.
@@ -102,5 +113,6 @@ The session command covers that case.
    in both modes. Existing findings tests keep passing with no mode set.
 2. The rules tests cover the split files.
 3. Coverage and mutation floors for the new files.
-4. One eval for focused mode: the `findings-listed-with-refs` scenario with research mode off
+4. A test that `start-ticket` names the mode step, so an edit cannot drop it unnoticed.
+5. One eval for focused mode: the `findings-listed-with-refs` scenario with research mode off
    makes the fix and lists no findings.
