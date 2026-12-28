@@ -59,9 +59,9 @@ All of it is in the `recording` plugin, except `start-ticket` (step 6) and the f
    unreadable value means research, so a fault never hides findings. State files sit beside the
    pending findings, under `${XDG_STATE_HOME:-~/.local/state}/claude-guardrails/`.
 4. **Rules.** `rules/findings.md` splits into three files:
-   a. The tracker defaults and continuity rules, loaded in both modes.
-   b. The research findings rules.
-   c. The focused rules. They say that any rule in any plugin that asks for a finding does not
+   a. `records.md`: the tracker defaults and continuity rules, loaded in both modes.
+   b. `findings-research.md`: the research findings rules.
+   c. `findings-focused.md`: the focused rules. They say that any rule in any plugin that asks for a finding does not
       apply in this mode, so `building` and `personas` need no switch of their own.
 
    A hook script at SessionStart and SubagentStart prints (b) or (c). SessionStart also fires

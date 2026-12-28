@@ -3,11 +3,13 @@
 # background subagent's report never reaches a main-session hook. Fail-open on missing jq.
 command -v jq >/dev/null 2>&1 || exit 0
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$SELF_DIR/../../lib/findings.sh"
+. "$SELF_DIR/../../lib/mode.sh"
 umask 077 # findings can describe vulnerabilities
 input="$(cat)"
 field() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
-dir="$(_guardrails_pending_dir "$(field .session_id)")" || exit 0
+session="$(field .session_id)"
+[ "$(_guardrails_mode "$session")" = research ] || exit 0
+dir="$(_guardrails_pending_dir "$session")" || exit 0
 
 # One file per subagent, so a retry after a rejected report replaces the first one.
 id="$(field .agent_id)"

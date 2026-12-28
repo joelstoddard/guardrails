@@ -14,8 +14,11 @@ plugins/personas/hooks/scripts/persona-report.sh	100.0	0
 plugins/recording/hooks/scripts/findings-capture.sh	100.0	0
 plugins/recording/hooks/scripts/findings-gate.sh	100.0	0
 plugins/recording/hooks/scripts/findings-reminder.sh	100.0	0
+plugins/recording/hooks/scripts/findings-rules.sh	100.0	0
 plugins/recording/hooks/scripts/lessons-nudge.sh	100.0	0
 plugins/recording/lib/findings.sh	100.0	0
+plugins/recording/lib/mode.sh	100.0	0
+plugins/recording/lib/set-research-mode.sh	100.0	0
 TOTAL	100.0	0
 awk:plugins/building/hooks/scripts/allow-gh-api-read.sh	100.0	0
 awk:plugins/building/hooks/scripts/comment-warn.sh	93.5	2

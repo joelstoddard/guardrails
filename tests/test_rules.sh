@@ -5,14 +5,15 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"
 
 actual="$(cd "$ROOT/plugins" && for f in */rules/*.md; do printf '%s ' "$f"; done)"
-assert_eq "building/rules/conduct.md building/rules/engineering.md personas/rules/delegation.md personas/rules/persona-protocol.md recording/rules/findings.md " \
-  "$actual" "the five rules files exist"
+assert_eq "building/rules/conduct.md building/rules/engineering.md personas/rules/delegation.md personas/rules/persona-protocol.md recording/rules/findings-focused.md recording/rules/findings-research.md recording/rules/records.md " \
+  "$actual" "the seven rules files exist"
 
 # Most rules load everywhere. The orchestrator rules are for the main session only, the persona protocol for subagents only.
 events_for() {
   case "$1" in
     delegation.md) echo SessionStart ;;
     persona-protocol.md) echo SubagentStart ;;
+    findings-research.md | findings-focused.md) ;; # findings-rules.sh picks one; see test_research_mode.sh
     *) echo SessionStart SubagentStart ;;
   esac
 }
