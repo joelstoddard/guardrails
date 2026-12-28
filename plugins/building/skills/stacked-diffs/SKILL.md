@@ -121,7 +121,7 @@ Use when the current branch has grown too large and needs to be split.
    gh pr create --draft --base feat/thing-01-schema     --head feat/thing-02-api    --title "..." --body "..."
    gh pr create --draft --base feat/thing-02-api        --head feat/thing-03-ui     --title "..." --body "..."
    ```
-   Use the `draft-pr` body format (Intent / What / Why / How), with the Intent placeholder left blank on every layer for the author. In the **Why**, note this PR's position in the stack and link the PRs above and below it.
+   Use the `draft-pr` body format, with What, Why and How left empty on every layer for the author. In the collapsed description, note this PR's position in the stack and link the PRs above and below it.
 6. **Group the PRs as a GitHub stack**, so GitHub's stack view and `gh stack` can see them. Pass the PR URLs from step 5, bottom to top:
    ```
    gh stack link <pr-1-url> <pr-2-url> <pr-3-url>
