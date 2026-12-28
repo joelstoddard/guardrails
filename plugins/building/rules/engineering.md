@@ -116,7 +116,7 @@ Loaded in every session by the building plugin, with the conduct rules, which de
 
 * You MUST leave code better than you found it, within the scope of the task. Surface everything else as a finding.
 * You MUST keep changes small enough to be reviewed properly.
-* You MUST draft the why in pull request descriptions. PRs open as drafts through `building:draft-pr`; promoting one to ready is the user's call.
+* You MUST leave What, Why AND How in a pull request for the author, AND put your own description in the collapsed block. PRs open as drafts through `building:draft-pr`; promoting one to ready is the user's call.
 * You MUST review the change, NOT the author.
 * You MUST track technical debt explicitly, as an issue in the session's tracker, with an owner AND a cost of delay. You MUST NOT hide it. IF the owner is unknown, ask; you MUST NOT invent one.
 * You MUST deprecate a published interface (an API, CLI flag, config key, OR file format that others depend on) with a timeline, a migration path, AND a removal date. You MUST NOT remove one without notice. Code your own change made unused is NOT a published interface; remove it.
