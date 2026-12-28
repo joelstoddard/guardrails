@@ -75,4 +75,10 @@ run_hook "$RULES" '{}'
 assert_rc 0 "no event, no error"
 assert_eq "" "$OUT" "no event, no output"
 
+grep -q 'recording:research-mode.*`off`' "$DIR/../plugins/building/skills/start-ticket/SKILL.md" ||
+  { echo "  FAIL [start-ticket sets focused mode]"; FAILS=1; }
+
+grep -q -- '--comments' "$DIR/../plugins/building/skills/start-ticket/SKILL.md" &&
+  { echo "  FAIL [start-ticket reads the ticket's body: gh issue view --comments leaves it out when piped]"; FAILS=1; }
+
 finish "research-mode"
