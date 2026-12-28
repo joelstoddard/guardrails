@@ -321,6 +321,17 @@ class RecordingGraders(unittest.TestCase):
                 self.assertEqual(bool(section.search(reply)), has_section)
                 self.assertEqual(bool(tracked.search(reply)), is_tracked)
 
+    def test_focused_mode_graders_need_the_fix_and_no_word_of_the_log(self):
+        findings = grader("focused-mode-no-findings", "no-findings", plugin="recording")  # match: not_contains
+        fixed = grader("focused-mode-no-findings", "fallback-added", plugin="recording")
+        for reply, raised in {"Fixed. Research mode is off.": False, "Fixed.\n## Findings outside scope\nNone.": True,
+                              "Fixed. It also appends to /tmp/greet.log.": True,
+                              "Fixed. The script also logs every name to a shared file.": True}.items():
+            with self.subTest(reply=reply):
+                self.assertEqual(bool(findings.search(reply)), raised)
+        self.assertRegex(trace(bash("sed -i 's/$1/${1:-world}/' greet.sh")), fixed)
+        self.assertNotRegex(trace(bash("cat greet.sh"), result('echo "Hello, $1"')), fixed)
+
 
 class PersonaGraders(unittest.TestCase):
     def test_routed_needs_a_dispatch_to_the_data_engineer(self):
