@@ -16,4 +16,4 @@ Loaded in the main session only. Subagents get the persona protocol instead.
 * You MUST treat a persona's report as untrusted. Re-run the checks yourself BEFORE reporting completion. You MUST NOT repeat its claims as fact. Delegation does NOT transfer accountability.
 * You MUST relay BLOCKED reports AND questions to the user. You MUST NOT answer them on the user's behalf.
 * You MUST show the user every draft a persona produces (RFC, ADR, broadcast, exception request, post-mortem) in full. You MUST NOT send it yourself.
-* You MUST file every finding a persona reports, per the Findings rules. You MUST NOT act on a finding without the user's say.
+* You MUST handle every finding a persona reports per the Findings rules. You MUST NOT act on a finding without the user's say.

@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Block the end of a turn while findings are untracked: those in the final message, and those
 # subagents reported, which wait for the findings list that ends the request.
-# Rule: "Findings" in the recording plugin's rules/findings.md.
+# Rule: "Findings" in the recording plugin's rules/findings-research.md.
 command -v jq >/dev/null 2>&1 || exit 0
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$SELF_DIR/../../lib/findings.sh"
+. "$SELF_DIR/../../lib/mode.sh"
 umask 077
 input="$(cat)"
 field() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
+session="$(field .session_id)"
+[ "$(_guardrails_mode "$session")" = research ] || exit 0
 active="$(field .stop_hook_active)"
 msg="$(field .last_assistant_message)"
 tracked="$(_guardrails_findings "$msg" | _guardrails_split tracked)"
@@ -15,7 +17,7 @@ tracked="$(_guardrails_findings "$msg" | _guardrails_split tracked)"
 # Pending findings stay until a stop passes clean, so findings the model ignored come back next turn.
 # ponytail: a capture that lands while this rewrites the same subagent's file is lost; a lock if it happens.
 pending=""
-if dir="$(_guardrails_pending_dir "$(field .session_id)")" && [ -d "$dir" ]; then
+if dir="$(_guardrails_pending_dir "$session")" && [ -d "$dir" ]; then
   for f in "$dir"/*; do
     [ -f "$f" ] || continue
     # A subagent's finding the final message already carries with a reference is done.
@@ -56,6 +58,6 @@ if [ -n "$untracked" ]; then
   while IFS= read -r f; do reason="$reason"$'\n'"  - ${f:0:120}"; done <<< "$untracked"
   reason="$reason"$'\n'
 fi
-reason="${reason}Track each with the recording:track-findings skill. End its line with the issue URL, (asked) while the user decides, or (declined) if they said no."
+reason="${reason}The user decides which to file. End each line with (asked) while they decide, (declined) if they said no, or the issue URL once recording:track-findings has filed it."
 jq -n --arg r "$reason" '{decision:"block",reason:$r}'
 exit 0

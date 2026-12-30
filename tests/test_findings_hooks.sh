@@ -144,4 +144,32 @@ assert_eq "0" "$(printf '%s' "$OUT" | grep -c 'decision')" "the reminder is a no
 run_hook "$REMIND" "$(prompt '../escape')"
 assert_eq "" "$OUT" "an unsafe session id gets no reminder"
 
+# Focused mode silences all three hooks, and keeps what is already pending for when research mode returns.
+mode() { bash "$DIR/../plugins/recording/lib/set-research-mode.sh" s4 "$1" >/dev/null; }
+s4() { jq -n --arg m "$1" '{session_id:"s4", last_assistant_message:$m}'; }
+run_hook "$CAPTURE" "$(sub "$(report 'Seen before the ticket')" s4 d1)"
+mode off
+run_hook "$CAPTURE" "$(sub "$(report 'Seen during the ticket')" s4 d2)"
+assert_rc 0 "focused mode lets a subagent stop"
+[ -e "$XDG_STATE_HOME/claude-guardrails/pending/s4/d2" ] && { echo "  FAIL [focused mode captures nothing]"; FAILS=1; }
+run_hook "$REMIND" "$(prompt s4)"
+assert_rc 0 "focused mode lets a prompt through"
+assert_eq "" "$OUT" "focused mode has no reminder"
+run_hook "$GATE" "$(s4 "$untracked")"
+assert_rc 0 "focused mode lets a stop through"
+assert_eq "" "$OUT" "focused mode never blocks a stop"
+mode on
+run_hook "$REMIND" "$(prompt s4)"
+assert_out "1 subagent finding(s) are pending" "findings pending before focused mode count again after it"
+run_hook "$GATE" "$(s4 "$untracked")"
+assert_out "Seen before the ticket" "the gate works again in research mode"
+
+# Without jq the hooks cannot read their input, so they stay out of the way.
+NOJQ="$(scratch_dir)"
+for c in bash cat dirname awk; do ln -s "$(command -v "$c")" "$NOJQ/$c"; done
+for h in "$GATE" "$CAPTURE" "$REMIND" "$DIR/../plugins/recording/hooks/scripts/findings-rules.sh"; do
+  PATH="$NOJQ" "$NOJQ/bash" "$h" </dev/null >/dev/null 2>&1; RC=$?
+  assert_rc 0 "without jq ${h##*/} exits 0"
+done
+
 finish "findings-hooks"
